@@ -1,0 +1,16 @@
+# Database
+bassbase.db
+
+# macOS
+.DS_Store
+
+# Go build artifacts
+/bassbase
+*.exe
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# BMad personal config
+_bmad/config.user.toml
+_bmad/custom/config.user.toml
