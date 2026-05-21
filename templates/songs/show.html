@@ -1,0 +1,66 @@
+{{define "songs/show.html"}}
+{{template "html-head" .}}
+{{template "flash" .}}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <h2 class="mb-1">{{.Song.Title}}</h2>
+        <div class="text-muted">
+          {{if .Song.ArtistName}}{{.Song.ArtistName}}{{end}}
+          {{if and .Song.ArtistName .Song.GenreName}} · {{end}}
+          {{if .Song.GenreName}}{{.Song.GenreName}}{{end}}
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        {{if .Song.ScorePath}}
+        <form method="POST" action="/songs/{{.Song.ID}}/open-score">
+          <button type="submit" class="btn btn-success btn-sm">Open Score</button>
+        </form>
+        {{end}}
+        <a href="/songs/{{.Song.ID}}/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+        <form method="POST" action="/songs/{{.Song.ID}}/delete"
+              onsubmit="return confirm('Delete this song?')">
+          <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    <dl class="row">
+      <dt class="col-sm-4">Difficulty</dt>
+      <dd class="col-sm-8">
+        {{if eq .Song.Difficulty "easy"}}<span class="badge bg-primary">Easy</span>
+        {{else if eq .Song.Difficulty "medium"}}<span class="badge bg-secondary">Medium</span>
+        {{else if eq .Song.Difficulty "difficult"}}<span class="badge bg-dark">Difficult</span>
+        {{else}}<span class="text-muted">—</span>{{end}}
+      </dd>
+
+      <dt class="col-sm-4">Learned</dt>
+      <dd class="col-sm-8">{{if .Song.Learned}}Yes{{else}}No{{end}}</dd>
+
+      <dt class="col-sm-4">BassBuzz</dt>
+      <dd class="col-sm-8">{{if .Song.IsBassBuzz}}Yes{{else}}No{{end}}</dd>
+
+      <dt class="col-sm-4">Has Music Score</dt>
+      <dd class="col-sm-8">{{if .Song.HasMusicScore}}Yes{{else}}No{{end}}</dd>
+
+      <dt class="col-sm-4">Score from MIDI</dt>
+      <dd class="col-sm-8">{{if .Song.HasMidiScore}}Yes{{else}}No{{end}}</dd>
+
+      <dt class="col-sm-4">Score Path</dt>
+      <dd class="col-sm-8">{{if .Song.ScorePath}}<code>{{.Song.ScorePath}}</code>{{else}}<span class="text-muted">—</span>{{end}}</dd>
+
+      <dt class="col-sm-4">Date Started</dt>
+      <dd class="col-sm-8">{{formatDate .Song.DateStarted}}</dd>
+
+      <dt class="col-sm-4">Date Learned</dt>
+      <dd class="col-sm-8">{{formatDate .Song.DateLearned}}</dd>
+    </dl>
+
+    <a href="/songs" class="btn btn-link ps-0">← Back to songs</a>
+  </div>
+</div>
+
+{{template "html-foot" .}}
+{{end}}

@@ -1,0 +1,133 @@
+{{define "songs/list.html"}}
+{{template "html-head" .}}
+{{template "flash" .}}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Songs</h2>
+  <a href="/songs/new" class="btn btn-primary btn-sm">+ Add Song</a>
+</div>
+
+{{/* Filter bar */}}
+<form method="GET" action="/songs" class="card card-body bg-light mb-3">
+  <div class="row g-2 align-items-end">
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">Difficulty</label>
+      <select name="difficulty" class="form-select form-select-sm">
+        <option value="">Any</option>
+        <option value="easy"      {{if eq $.Filter.Difficulty "easy"}}selected{{end}}>Easy</option>
+        <option value="medium"    {{if eq $.Filter.Difficulty "medium"}}selected{{end}}>Medium</option>
+        <option value="difficult" {{if eq $.Filter.Difficulty "difficult"}}selected{{end}}>Difficult</option>
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">Learned</label>
+      <select name="learned" class="form-select form-select-sm">
+        <option value="">Any</option>
+        <option value="true"  {{if eq (ptrBoolStr $.Filter.Learned) "true"}}selected{{end}}>Yes</option>
+        <option value="false" {{if eq (ptrBoolStr $.Filter.Learned) "false"}}selected{{end}}>No</option>
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">BassBuzz</label>
+      <select name="is_bassbuzz" class="form-select form-select-sm">
+        <option value="">Any</option>
+        <option value="true"  {{if eq (ptrBoolStr $.Filter.IsBassBuzz) "true"}}selected{{end}}>Yes</option>
+        <option value="false" {{if eq (ptrBoolStr $.Filter.IsBassBuzz) "false"}}selected{{end}}>No</option>
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">Artist</label>
+      <select name="artist_id" class="form-select form-select-sm">
+        <option value="0">Any</option>
+        {{range $.Artists}}
+        <option value="{{.ID}}" {{if eq $.Filter.ArtistID .ID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">Genre</label>
+      <select name="genre_id" class="form-select form-select-sm">
+        <option value="0">Any</option>
+        {{range $.Genres}}
+        <option value="{{.ID}}" {{if eq $.Filter.GenreID .ID}}selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </div>
+
+    <div class="col-sm-6 col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-secondary btn-sm flex-grow-1">Filter</button>
+      <a href="/songs" class="btn btn-outline-secondary btn-sm">✕</a>
+    </div>
+
+  </div>
+
+  {{/* Sort row */}}
+  <div class="row g-2 mt-1 align-items-end">
+    <div class="col-sm-6 col-md-3">
+      <label class="form-label small mb-1">Sort by</label>
+      <select name="sort_by" class="form-select form-select-sm">
+        <option value="title"        {{if eq $.Filter.SortBy "title"}}selected{{end}}>Title</option>
+        <option value="artist_name"  {{if eq $.Filter.SortBy "artist_name"}}selected{{end}}>Artist</option>
+        <option value="difficulty"   {{if eq $.Filter.SortBy "difficulty"}}selected{{end}}>Difficulty</option>
+        <option value="date_learned" {{if eq $.Filter.SortBy "date_learned"}}selected{{end}}>Date Learned</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-2">
+      <label class="form-label small mb-1">Order</label>
+      <select name="sort_dir" class="form-select form-select-sm">
+        <option value="asc"  {{if eq $.Filter.SortDir "asc"}}selected{{end}}>↑ Asc</option>
+        <option value="desc" {{if eq $.Filter.SortDir "desc"}}selected{{end}}>↓ Desc</option>
+      </select>
+    </div>
+  </div>
+
+</form>
+
+{{if .Songs}}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Title</th>
+        <th>Artist</th>
+        <th>Genre</th>
+        <th>Difficulty</th>
+        <th>Learned</th>
+        <th>Date Learned</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Songs}}
+      <tr>
+        <td><a href="/songs/{{.ID}}" class="text-decoration-none fw-semibold">{{.Title}}</a></td>
+        <td>{{if .ArtistName}}{{.ArtistName}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+        <td>{{if .GenreName}}{{.GenreName}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+        <td>
+          {{if eq .Difficulty "easy"}}<span class="badge bg-primary">Easy</span>
+          {{else if eq .Difficulty "medium"}}<span class="badge bg-secondary">Medium</span>
+          {{else if eq .Difficulty "difficult"}}<span class="badge bg-dark">Difficult</span>
+          {{else}}<span class="text-muted">—</span>{{end}}
+        </td>
+        <td>{{if .Learned}}✓{{else}}<span class="text-muted">—</span>{{end}}</td>
+        <td>{{formatDate .DateLearned}}</td>
+        <td><a href="/songs/{{.ID}}/edit" class="btn btn-outline-secondary btn-sm">Edit</a></td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}
+<div class="text-center py-5 text-muted">
+  <p class="mb-2">No songs match the current filters.</p>
+  <a href="/songs" class="btn btn-outline-secondary btn-sm">Clear filters</a>
+</div>
+{{end}}
+
+{{template "html-foot" .}}
+{{end}}

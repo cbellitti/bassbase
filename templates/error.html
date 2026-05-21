@@ -1,0 +1,9 @@
+{{define "error.html"}}
+{{template "html-head" .}}
+<div class="text-center py-5">
+  <h1 class="display-1 text-muted">{{.Code}}</h1>
+  <p class="lead">{{.Message}}</p>
+  <a href="/songs" class="btn btn-primary">Back to songs</a>
+</div>
+{{template "html-foot" .}}
+{{end}}

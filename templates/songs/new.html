@@ -1,0 +1,107 @@
+{{define "songs/new.html"}}
+{{template "html-head" .}}
+{{template "flash" .}}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-4">Add Song</h2>
+
+    <form method="POST" action="/songs">
+      <div class="row g-3">
+
+        <div class="col-12">
+          <label for="title" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+          <input type="text" class="form-control {{if index .Errors "title"}}is-invalid{{end}}"
+                 id="title" name="title" value="{{.Song.Title}}" required>
+          {{if index .Errors "title"}}
+          <div class="invalid-feedback">{{index .Errors "title"}}</div>
+          {{end}}
+        </div>
+
+        <div class="col-md-6">
+          <label for="artist_id" class="form-label fw-semibold">Artist</label>
+          <select class="form-select" id="artist_id" name="artist_id">
+            <option value="0">— select —</option>
+            {{range .Artists}}
+            <option value="{{.ID}}" {{if eq $.Song.ArtistID .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+          </select>
+          <div class="form-text"><a href="/artists/new">+ New artist</a></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="genre_id" class="form-label fw-semibold">Genre</label>
+          <select class="form-select" id="genre_id" name="genre_id">
+            <option value="0">— select —</option>
+            {{range .Genres}}
+            <option value="{{.ID}}" {{if eq $.Song.GenreID .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+          </select>
+          <div class="form-text"><a href="/genres/new">+ New genre</a></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="difficulty" class="form-label fw-semibold">Difficulty</label>
+          <select class="form-select" id="difficulty" name="difficulty">
+            <option value="">— select —</option>
+            <option value="easy"      {{if eq .Song.Difficulty "easy"}}selected{{end}}>Easy</option>
+            <option value="medium"    {{if eq .Song.Difficulty "medium"}}selected{{end}}>Medium</option>
+            <option value="difficult" {{if eq .Song.Difficulty "difficult"}}selected{{end}}>Difficult</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="score_path" class="form-label fw-semibold">Score Path</label>
+          <input type="text" class="form-control" id="score_path" name="score_path"
+                 value="{{.Song.ScorePath}}" placeholder="/path/to/score.mscz">
+        </div>
+
+        <div class="col-md-6">
+          <label for="date_started" class="form-label fw-semibold">Date Started</label>
+          <input type="date" class="form-control" id="date_started" name="date_started"
+                 value="{{isoDate .Song.DateStarted}}">
+        </div>
+
+        <div class="col-md-6">
+          <label for="date_learned" class="form-label fw-semibold">Date Learned</label>
+          <input type="date" class="form-control" id="date_learned" name="date_learned"
+                 value="{{isoDate .Song.DateLearned}}">
+        </div>
+
+        <div class="col-12">
+          <div class="d-flex gap-4 flex-wrap">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="has_music_score" name="has_music_score"
+                     {{if .Song.HasMusicScore}}checked{{end}}>
+              <label class="form-check-label" for="has_music_score">Has music score</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="has_midi_score" name="has_midi_score"
+                     {{if .Song.HasMidiScore}}checked{{end}}>
+              <label class="form-check-label" for="has_midi_score">Score from MIDI</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="is_bassbuzz" name="is_bassbuzz"
+                     {{if .Song.IsBassBuzz}}checked{{end}}>
+              <label class="form-check-label" for="is_bassbuzz">BassBuzz</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="learned" name="learned"
+                     {{if .Song.Learned}}checked{{end}}>
+              <label class="form-check-label" for="learned">Learned</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a href="/songs" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+{{template "html-foot" .}}
+{{end}}
